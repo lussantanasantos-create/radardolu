@@ -1,49 +1,725 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T5RTGW69"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Radar de Achados | Curadoria Verificada</title>
-  <meta name="description" content="Os melhores preços e utilidades selecionados no Mercado Livre, TikTok Shop, Shopee e Amazon.">
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #0f1115;
+    :root {
+      --bg: #0f1115;
+      --card: #181b21;
+      --border: #262a33;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ffe600;
+      --accent-text: #111827;
     }
-    iframe {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: none;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    header {
+      background: radial-gradient(circle at top, #1f2430 0%, var(--bg) 75%);
+      padding: 32px 16px 24px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
     }
+    .brand-pill {
+      display: inline-block;
+      background: rgba(255, 230, 0, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(255, 230, 0, 0.3);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    header h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.5px; }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 6px; max-width: 480px; margin-left: auto; margin-right: auto; }
+
+    .header-suggest-btn {
+      margin-top: 14px;
+      background: #1f2430;
+      color: var(--text);
+      border: 1px solid #363b47;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .header-suggest-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+
+    .controls { margin: 20px 0; display: flex; flex-direction: column; gap: 10px; }
+    .search-box {
+      width: 100%; padding: 12px 16px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 0.95rem; outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+
+    .filter-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      background: var(--card); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .cat-btn.active, .cat-btn:hover { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .cat-btn.offer-tab { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    .cat-btn.offer-tab.active, .cat-btn.offer-tab:hover { background: #ef4444; color: #ffffff; border-color: #ef4444; }
+
+    .store-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .store-btn:hover { border-color: #4b5563; color: var(--text); }
+    .store-btn.active { background: #262a33; color: #ffffff; border-color: #6b7280; }
+    .store-btn.active-ml { background: rgba(255, 230, 0, 0.15); color: #ffe600; border-color: #ffe600; }
+    .store-btn.active-tt { background: rgba(254, 44, 85, 0.15); color: #ff6b8b; border-color: #fe2c55; }
+    .store-btn.active-shopee { background: rgba(238, 77, 45, 0.15); color: #ff8a73; border-color: #ee4d2d; }
+    .store-btn.active-amazon { background: rgba(255, 153, 0, 0.15); color: #ff9900; border-color: #ff9900; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px;
+    }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; } }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column; position: relative;
+      transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); border-color: #3b4252; }
+
+    .badge {
+      position: absolute; top: 8px; left: 8px; background: #ef4444; color: #fff;
+      font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-transform: uppercase;
+      z-index: 2;
+    }
+
+    .store-pill {
+      position: absolute; top: 8px; right: 8px; font-size: 0.65rem; font-weight: 700;
+      padding: 3px 7px; border-radius: 6px; text-transform: uppercase; z-index: 2;
+    }
+    .store-ml { background: #ffe600; color: #111827; }
+    .store-tt { background: #111827; color: #ffffff; border: 1px solid #fe2c55; }
+    .store-shopee { background: #ee4d2d; color: #ffffff; }
+    .store-amazon { background: #232f3e; color: #ff9900; border: 1px solid #ff9900; }
+
+    .img-wrap {
+      width: 100%; aspect-ratio: 1 / 1; background: #ffffff;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .img-wrap img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
+
+    .info { padding: 12px; display: flex; flex-direction: column; flex-grow: 1; }
+    .cat-tag { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .title {
+      font-size: 0.9rem; font-weight: 500; margin: 4px 0 8px; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    
+    .price-box { margin-top: auto; margin-bottom: 10px; }
+    .old-price { font-size: 0.78rem; color: var(--muted); text-decoration: line-through; display: block; margin-bottom: 2px; }
+    .price { font-size: 1.15rem; font-weight: 700; color: #34d399; }
+
+    .card-actions { display: flex; gap: 6px; align-items: stretch; }
+    .btn-buy {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      text-align: center; text-decoration: none; font-weight: 700;
+      font-size: 0.82rem; padding: 10px 8px; border-radius: 8px; transition: opacity 0.2s;
+    }
+    .btn-buy:hover { opacity: 0.9; }
+    .btn-ml { background: #ffe600; color: #111827; }
+    .btn-tt { background: #fe2c55; color: #ffffff; }
+    .btn-shopee { background: #ee4d2d; color: #ffffff; }
+    .btn-amazon { background: #ff9900; color: #111827; }
+    .btn-default { background: #3b82f6; color: #ffffff; }
+
+    .btn-share {
+      width: 38px; flex-shrink: 0; background: #262a33; color: var(--text);
+      border: 1px solid #363b47; border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: 0.2s;
+    }
+    .btn-share:hover { background: #323844; border-color: #4b5563; }
+    .btn-share svg { width: 16px; height: 16px; fill: currentColor; }
+
+    .toast {
+      position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: #10b981; color: #06281e; font-weight: 700; font-size: 0.85rem;
+      padding: 10px 20px; border-radius: 30px; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      opacity: 0; transition: all 0.25s ease; z-index: 99; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    .req-fab {
+      position: fixed; bottom: 20px; left: 20px; z-index: 100;
+      background: rgba(32, 36, 44, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 30px; padding: 12px 16px; font-weight: 700; font-size: 0.84rem;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: flex; align-items: center; gap: 6px; transition: all 0.2s ease;
+    }
+    .req-fab:hover {
+      background: rgba(32, 36, 44, 0.96);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .ai-fab {
+      position: fixed; bottom: 20px; right: 20px; z-index: 100;
+      background: linear-gradient(135deg, rgba(255, 230, 0, 0.78) 0%, rgba(245, 158, 11, 0.78) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #111827;
+      border: 1px solid rgba(255, 230, 0, 0.45);
+      border-radius: 30px;
+      padding: 12px 18px; font-weight: 800; font-size: 0.86rem;
+      cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      display: flex; align-items: center; gap: 8px; transition: all 0.2s ease;
+    }
+    .ai-fab:hover {
+      background: linear-gradient(135deg, #ffe600 0%, #f59e0b 100%);
+      transform: scale(1.04);
+    }
+
+    .floating-modal {
+      position: fixed; bottom: 78px; width: calc(100% - 40px); max-width: 360px;
+      background: #181b21; border: 1px solid #363b47; border-radius: 16px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.65); z-index: 101;
+      display: none; flex-direction: column; overflow: hidden;
+    }
+    .floating-modal.open { display: flex; }
+    .ai-modal { right: 20px; }
+    .req-modal { left: 20px; }
+
+    .modal-header {
+      background: #20242c; padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header strong { font-size: 0.92rem; color: var(--accent); }
+    .modal-close { background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; }
+
+    .req-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .req-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+    .req-field { display: flex; flex-direction: column; gap: 5px; }
+    .req-field label { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+    .req-input, .req-select {
+      background: #12151a; border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; color: var(--text); font-size: 0.85rem; outline: none;
+    }
+    .req-input:focus, .req-select:focus { border-color: var(--accent); }
+    .req-submit {
+      background: var(--accent); color: var(--accent-text); border: none;
+      border-radius: 8px; padding: 11px; font-weight: 800; font-size: 0.88rem;
+      cursor: pointer; margin-top: 4px; transition: opacity 0.2s;
+    }
+    .req-submit:hover { opacity: 0.9; }
+    .req-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .req-feedback { font-size: 0.82rem; font-weight: 600; text-align: center; }
+
+    .ai-messages {
+      padding: 14px; max-height: 290px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 10px; font-size: 0.85rem; line-height: 1.45;
+    }
+    .msg-bot { background: #232730; color: var(--text); padding: 10px 12px; border-radius: 12px 12px 12px 2px; }
+    .msg-bot a { color: #34d399; font-weight: 700; text-decoration: underline; word-break: break-all; }
+    .msg-user { background: var(--accent); color: var(--accent-text); font-weight: 600; padding: 8px 12px; border-radius: 12px 12px 2px 12px; align-self: flex-end; }
+
+    .ai-input-row { display: flex; border-top: 1px solid var(--border); background: #14171c; }
+    .ai-input {
+      flex: 1; background: transparent; border: none; color: var(--text);
+      padding: 12px; font-size: 0.85rem; outline: none;
+    }
+    .ai-send {
+      background: transparent; border: none; color: var(--accent);
+      font-weight: 700; padding: 0 16px; cursor: pointer; font-size: 0.85rem;
+    }
+
+    .status { text-align: center; color: var(--muted); padding: 40px 0; font-size: 0.95rem; }
+    @media (max-width: 600px) {
+  /* Ajusta o botão amarelo de compra */
+  .btn-comprar,
+  a[class*="btn"],
+  button[class*="btn"] {
+    padding: 8px 6px !important;
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Deixa o botão de compartilhar proporcional */
+  .btn-share,
+  button[class*="share"] {
+    padding: 8px !important;
+    min-width: 34px !important;
+    height: auto !important;
+  }
+}
   </style>
 </head>
+<body>
+
+  <header>
+    <span class="brand-pill">Curadoria Verificada</span>
+    <h1>Radar de Achados</h1>
+    <p>Os melhores preços e utilidades selecionados no Mercado Livre, TikTok Shop, Shopee e Amazon</p>
+    <button class="header-suggest-btn" onclick="togglePedido()">💡 Não achou o que queria? Indique um item</button>
+  </header>
+
+  <div class="container">
+    <div class="controls">
+      <input type="text" id="searchInput" class="search-box" placeholder="Buscar produto na vitrine..." oninput="filtrar()">
+      <div class="filter-row" id="categoryBar"></div>
+      <div class="filter-row" id="storeBar"></div>
+    </div>
+
+    <div id="loading" class="status">Carregando ofertas...</div>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <div id="toast" class="toast">Link e mensagem copiados!</div>
+
+  <button class="req-fab" onclick="togglePedido()">💡 Indicar Item</button>
+
+  <div class="floating-modal req-modal" id="reqModal">
+    <div class="modal-header">
+      <strong>💡 Indicar ou Pedir um Achado</strong>
+      <button class="modal-close" onclick="togglePedido()">✕</button>
+    </div>
+    <div class="req-body">
+      <p class="req-desc">Quer ver algum produto aqui com o melhor preço e vendedor confiável? Me diz qual é!</p>
+      <div class="req-field">
+        <label>Nome ou link do produto *</label>
+        <input type="text" id="reqItem" class="req-input" placeholder="Ex: Fone Bluetooth JBL ou cole o link">
+      </div>
+      <div class="req-field">
+        <label>Loja preferida</label>
+        <select id="reqLoja" class="req-select">
+          <option value="Qualquer loja">Qualquer loja (menor preço)</option>
+          <option value="Mercado Livre">Mercado Livre</option>
+          <option value="TikTok Shop">TikTok Shop</option>
+          <option value="Shopee">Shopee</option>
+          <option value="Amazon">Amazon</option>
+        </select>
+      </div>
+      <div class="req-field">
+        <label>Seu @ ou WhatsApp (opcional, para eu te avisar)</label>
+        <input type="text" id="reqContato" class="req-input" placeholder="Ex: @seuusuario ou (71) 99999-9999">
+      </div>
+      <button id="reqBtn" class="req-submit" onclick="enviarPedido()">Enviar Indicação</button>
+      <div id="reqFeedback" class="req-feedback"></div>
+    </div>
+  </div>
+
+  <button class="ai-fab" onclick="toggleChat()">✨ Consultor IA</button>
+
+  <div class="floating-modal ai-modal" id="aiModal">
+    <div class="modal-header">
+      <strong>✨ Consultor de Achados</strong>
+      <button class="modal-close" onclick="toggleChat()">✕</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="msg-bot">Olá! Me diga o que você está procurando ou quanto quer gastar que eu encontro as melhores opções aqui da vitrine.</div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" id="aiInput" class="ai-input" placeholder="Ex: algo útil até R$ 100..." onkeydown="if(event.key==='Enter') enviarPerguntaIA()">
+      <button class="ai-send" onclick="enviarPerguntaIA()">Enviar</button>
+    </div>
+  </div>
+
   <script>
-  (function() {
-    var ua = navigator.userAgent || '';
-    if (/Instagram|FBAN|FBAV|musical_ly|TikTok/i.test(ua)) {
-      window.location.replace("https://script.google.com/macros/s/AKfycbwHn8tRR-sxPBB8gfBh2YN4TasAC33tYvJ9Z6SjJQslochoFINezobAQqh3TE5Pnnkq/exec");
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwHn8tRR-sxPBB8gfBh2YN4TasAC33tYvJ9Z6SjJQslochoFINezobAQqh3TE5Pnnkq/exec';
+
+    let todosProdutos = [];
+    let categoriaAtual = 'Todos';
+    let lojaAtual = 'Todas';
+
+    window.onload = async function() {
+      try {
+        const response = await fetch(API_URL + '?acao=produtos');
+        if (!response.ok) {
+          throw new Error('Erro HTTP ' + response.status);
+        }
+        const produtos = await response.json();
+        iniciarVitrine(produtos);
+      } catch (err) {
+        console.error(err);
+        document.getElementById('loading').innerText = 'Erro ao carregar produtos. Verifique a API da planilha.';
+      }
+    };
+
+    function detectarPlataforma(url) {
+      const link = (url || '').toLowerCase();
+      if (link.includes('tiktok.com')) {
+        return { id: 'tiktok', nome: 'TikTok Shop', tag: 'TikTok', btnClass: 'btn-tt', pillClass: 'store-tt', activeClass: 'active-tt', textoBtn: 'Ver no TikTok Shop' };
+      }
+      if (link.includes('meli.la') || link.includes('mercadolivre') || link.includes('mercadolibre')) {
+        return { id: 'ml', nome: 'Mercado Livre', tag: 'ML', btnClass: 'btn-ml', pillClass: 'store-ml', activeClass: 'active-ml', textoBtn: 'Ver no Mercado Livre' };
+      }
+      if (link.includes('shopee') || link.includes('shp.ee')) {
+        return { id: 'shopee', nome: 'Shopee', tag: 'Shopee', btnClass: 'btn-shopee', pillClass: 'store-shopee', activeClass: 'active-shopee', textoBtn: 'Ver na Shopee' };
+      }
+      if (link.includes('amazon.com') || link.includes('amzn.to')) {
+        return { id: 'amazon', nome: 'Amazon', tag: 'Amazon', btnClass: 'btn-amazon', pillClass: 'store-amazon', activeClass: 'active-amazon', textoBtn: 'Ver na Amazon' };
+      }
+      return { id: 'outra', nome: 'Outras Lojas', tag: '', btnClass: 'btn-default', pillClass: '', activeClass: 'active', textoBtn: 'Ver Oferta' };
     }
+
+    function iniciarVitrine(produtos) {
+      todosProdutos = produtos.map((p, idx) => ({
+        ...p,
+        uid: idx,
+        loja: detectarPlataforma(p.link)
+      }));
+      
+      document.getElementById('loading').style.display = 'none';
+      
+      if (!todosProdutos || todosProdutos.length === 0) {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('loading').innerText = 'Nenhum produto cadastrado na planilha ainda.';
+        return;
+      }
+
+      montarCategorias(todosProdutos);
+      montarLojas(todosProdutos);
+      renderizarCards(todosProdutos);
+    }
+
+    function montarCategorias(produtos) {
+      const bar = document.getElementById('categoryBar');
+      const temOfertas = produtos.some(p => p.destaque || p.precoAntigo);
+      const categoriasUnicas = [...new Set(produtos.map(p => p.categoria))];
+      
+      let botoes = `<button class="cat-btn active" data-cat="Todos" onclick="selecionarCategoria(this)">Todos</button>`;
+      
+      if (temOfertas) {
+        botoes += `<button class="cat-btn offer-tab" data-cat="Ofertas" onclick="selecionarCategoria(this)">🔥 Ofertas</button>`;
+      }
+
+      botoes += categoriasUnicas.map(cat => {
+        const safeCat = cat.replace(/"/g, '&quot;');
+        return `<button class="cat-btn" data-cat="${safeCat}" onclick="selecionarCategoria(this)">${cat}</button>`;
+      }).join('');
+
+      bar.innerHTML = botoes;
+    }
+
+    function montarLojas(produtos) {
+      const bar = document.getElementById('storeBar');
+      const mapaLojas = new Map();
+      produtos.forEach(p => {
+        if (!mapaLojas.has(p.loja.id)) {
+          mapaLojas.set(p.loja.id, p.loja);
+        }
+      });
+
+      let botoes = `<button class="store-btn active" data-active="active" onclick="selecionarLoja('Todas', this)">Todas as lojas</button>`;
+      mapaLojas.forEach(loja => {
+        botoes += `<button class="store-btn" data-active="${loja.activeClass}" onclick="selecionarLoja('${loja.id}', this)">${loja.nome}</button>`;
+      });
+
+      bar.innerHTML = botoes;
+    }
+
+    function selecionarCategoria(btn) {
+      categoriaAtual = btn.getAttribute('data-cat');
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      filtrar();
+    }
+
+    function selecionarLoja(lojaId, btn) {
+      lojaAtual = lojaId;
+      document.querySelectorAll('.store-btn').forEach(b => {
+        b.classList.remove('active', 'active-ml', 'active-tt', 'active-shopee', 'active-amazon');
+      });
+      const classeAtiva = btn.getAttribute('data-active') || 'active';
+      btn.classList.add(classeAtiva);
+      filtrar();
+    }
+
+    function filtrar() {
+      const termo = document.getElementById('searchInput').value.toLowerCase();
+      const filtrados = todosProdutos.filter(p => {
+        const bateCat = categoriaAtual === 'Todos' 
+          || (categoriaAtual === 'Ofertas' && (p.destaque || p.precoAntigo))
+          || p.categoria === categoriaAtual;
+        const bateLoja = lojaAtual === 'Todas' || p.loja.id === lojaAtual;
+        const bateTexto = p.nome.toLowerCase().includes(termo) 
+          || p.categoria.toLowerCase().includes(termo)
+          || p.loja.nome.toLowerCase().includes(termo);
+        return bateCat && bateLoja && bateTexto;
+      });
+      renderizarCards(filtrados);
+    }
+
+    function parseValor(texto) {
+      if (!texto) return NaN;
+      return parseFloat(texto.replace('R$', '').replace(/\./g, '').replace(',', '.').trim());
+    }
+
+    function calcularBadge(p) {
+      const atual = parseValor(p.preco);
+      const antigo = parseValor(p.precoAntigo);
+      if (!isNaN(atual) && !isNaN(antigo) && antigo > atual) {
+        const pct = Math.round(((antigo - atual) / antigo) * 100);
+        return `${pct}% OFF`;
+      }
+      return p.destaque ? 'Oferta' : '';
+    }
+
+    function compartilhar(uid) {
+      const p = todosProdutos.find(item => item.uid === uid);
+      if (!p) return;
+
+      const precoTexto = p.preco ? ` por ${p.preco}` : '';
+      const mensagem = `Olha esse achado no ${p.loja.nome}: ${p.nome}${precoTexto}\n${p.link}`;
+
+      if (navigator.share) {
+        navigator.share({ title: p.nome, text: mensagem, url: p.link }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(mensagem).then(() => mostrarToast('Link e mensagem copiados!'));
+      }
+    }
+
+    function mostrarToast(texto) {
+      const toast = document.getElementById('toast');
+      toast.innerText = texto;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function togglePedido() {
+      const modal = document.getElementById('reqModal');
+      document.getElementById('aiModal').classList.remove('open');
+      modal.classList.toggle('open');
+      if (modal.classList.contains('open')) {
+        document.getElementById('reqFeedback').innerText = '';
+        document.getElementById('reqItem').focus();
+      }
+    }
+
+    function enviarPedido() {
+      const item = document.getElementById('reqItem').value.trim();
+      const loja = document.getElementById('reqLoja').value;
+      const contato = document.getElementById('reqContato').value.trim();
+      const feedback = document.getElementById('reqFeedback');
+      const btn = document.getElementById('reqBtn');
+
+      if (!item) {
+        feedback.style.color = '#f87171';
+        feedback.innerText = 'Informe o nome ou link do produto.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = 'Enviando...';
+      feedback.innerText = '';
+
+     fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          acao: 'salvarPedido',
+          dados: { item, loja, contato }
+        })
+      })
+        .then(response => response.json())
+        .then(res => {
+          btn.disabled = false;
+          btn.innerText = 'Enviar Indicação';
+          if (res.ok) {
+            document.getElementById('reqItem').value = '';
+            document.getElementById('reqContato').value = '';
+            document.getElementById('reqModal').classList.remove('open');
+            mostrarToast(res.mensagem);
+          } else {
+            feedback.style.color = '#f87171';
+            feedback.innerText = res.mensagem;
+          }
+        })
+        .catch(() => {
+          btn.disabled = false;
+          btn.innerText = 'Enviar Indicação';
+          feedback.style.color = '#f87171';
+          feedback.innerText = 'Erro ao enviar. Tente novamente.';
+        });
+    }
+
+    function toggleChat() {
+      const modal = document.getElementById('aiModal');
+      document.getElementById('reqModal').classList.remove('open');
+      modal.classList.toggle('open');
+      if (modal.classList.contains('open')) {
+        document.getElementById('aiInput').focus();
+      }
+    }
+
+    function formatarRespostaIA(texto) {
+      const seguro = texto.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const comMarkdown = seguro.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">Abrir oferta</a>');
+      const comLinks = comMarkdown.replace(/(^|[^"'])(https?:\/\/[^\s<)]+?)([.,;:!?)\]]*(?=\s|$|<))/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">Abrir oferta</a>$3');
+      return comLinks.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    }
+
+    function enviarPerguntaIA() {
+      const input = document.getElementById('aiInput');
+      const pergunta = input.value.trim();
+      if (!pergunta) return;
+
+      const box = document.getElementById('aiMessages');
+      box.innerHTML += `<div class="msg-user">${pergunta.replace(/</g, '&lt;')}</div>`;
+      input.value = '';
+
+      const loadId = 'load-' + Date.now();
+      box.innerHTML += `<div class="msg-bot" id="${loadId}">Buscando na vitrine...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          acao: 'consultarIA',
+          pergunta: pergunta
+        })
+      })
+        .then(response => response.json())
+        .then(res => {
+          const el = document.getElementById(loadId);
+          if (el) {
+            if (res.ok) {
+              el.innerHTML = formatarRespostaIA(res.resposta);
+            } else {
+              el.innerText = res.mensagem || 'Não foi possível consultar agora. Tente novamente.';
+            }
+          }
+          box.scrollTop = box.scrollHeight;
+        })
+        .catch(() => {
+          const el = document.getElementById(loadId);
+          if (el) el.innerText = 'Não foi possível consultar agora. Tente novamente.';
+        });
+    }
+
+    function renderizarCards(lista) {
+      const grid = document.getElementById('grid');
+      if (lista.length === 0) {
+        grid.innerHTML = '<div class="status" style="grid-column: 1/-1;">Nenhum item encontrado para esse filtro.</div>';
+        return;
+      }
+
+      grid.innerHTML = lista.map(p => {
+        const textoBadge = calcularBadge(p);
+        const fotoUrl = p.imagem ? p.imagem : 'https://via.placeholder.com/300?text=Sem+Foto';
+        return `
+          <div class="card">
+            ${textoBadge ? `<span class="badge">${textoBadge}</span>` : ''}
+            ${p.loja.tag ? `<span class="store-pill ${p.loja.pillClass}">${p.loja.tag}</span>` : ''}
+            <div class="img-wrap">
+              <img src="${fotoUrl}" alt="${p.nome}" loading="lazy">
+            </div>
+            <div class="info">
+              <span class="cat-tag">${p.categoria}</span>
+              <div class="title">${p.nome}</div>
+              <div class="price-box">
+                ${p.precoAntigo ? `<span class="old-price">${p.precoAntigo}</span>` : ''}
+                ${p.preco ? `<div class="price">${p.preco}</div>` : ''}
+              </div>
+              <div class="card-actions">
+                <a href="${p.link}" target="_blank" rel="noopener noreferrer" class="btn-buy ${p.loja.btnClass}">${p.loja.textoBtn}</a>
+                <button class="btn-share" onclick="compartilhar(${p.uid})" title="Compartilhar oferta">
+                  <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92c0-1.61-1.31-2.92-2.92-2.92z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+  <style>
+  .aviso-precos {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(25, 28, 36, 0.92);
+    color: #e4e6eb;
+    padding: 10px 16px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 9999;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    max-width: 90%;
+    width: max-content;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+
+  .aviso-precos.oculto {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    pointer-events: none;
+  }
+
+  .aviso-precos button {
+    background: transparent;
+    border: none;
+    color: #9ca3af;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+  }
+
+  .aviso-precos button:hover {
+    color: #ffffff;
+  }
+</style>
+
+<div id="avisoPrecos" class="aviso-precos">
+  <span>ℹ️ Os preços e estoques podem mudar a qualquer momento nas lojas parceiras.</span>
+  <button id="fecharAviso" aria-label="Fechar aviso">&times;</button>
+</div>
+
+<script>
+  (function() {
+    const aviso = document.getElementById('avisoPrecos');
+    const btnFechar = document.getElementById('fecharAviso');
+    let jaEscondeu = false;
+
+    function esconderAviso() {
+      if (jaEscondeu) return;
+      jaEscondeu = true;
+      aviso.classList.add('oculto');
+    }
+
+    btnFechar.addEventListener('click', esconderAviso);
+
+    window.addEventListener('scroll', function() {
+      if (window.scrollY > 80) {
+        esconderAviso();
+      }
+    }, { passive: true });
   })();
 </script>
-<body>
-  <iframe 
-    src="https://script.google.com/macros/s/AKfycbxQPSee9Gu1hbxyeXeYb-ni3rVDZpOY3upOSWR07kxsPLEM1quKiqj0KRk7bgocdwY4Lw/exec" 
-    referrerpolicy="no-referrer"
-    sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
-    allow="clipboard-write; web-share">
-  </iframe>
 </body>
 </html>
