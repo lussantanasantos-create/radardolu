@@ -262,24 +262,22 @@
 
     .status { text-align: center; color: var(--muted); padding: 40px 0; font-size: 0.95rem; }
     @media (max-width: 600px) {
-  /* Ajusta o botão amarelo de compra */
-  .btn-comprar,
-  a[class*="btn"],
-  button[class*="btn"] {
-    padding: 8px 6px !important;
-    font-size: 11px !important;
-    line-height: 1.2 !important;
-    white-space: nowrap !important;
-  }
+      .btn-comprar,
+      a[class*="btn"],
+      button[class*="btn"] {
+        padding: 8px 6px !important;
+        font-size: 11px !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+      }
 
-  /* Deixa o botão de compartilhar proporcional */
-  .btn-share,
-  button[class*="share"] {
-    padding: 8px !important;
-    min-width: 34px !important;
-    height: auto !important;
-  }
-}
+      .btn-share,
+      button[class*="share"] {
+        padding: 8px !important;
+        min-width: 34px !important;
+        height: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -361,7 +359,10 @@
 
     window.onload = async function() {
       try {
-        const response = await fetch(API_URL + '?acao=produtos');
+        const response = await fetch(API_URL, {
+          method: 'GET',
+          redirect: 'follow'
+        });
         if (!response.ok) {
           throw new Error('Erro HTTP ' + response.status);
         }
@@ -541,8 +542,9 @@
       btn.innerText = 'Enviando...';
       feedback.innerText = '';
 
-     fetch(API_URL, {
+      fetch(API_URL, {
         method: 'POST',
+        redirect: 'follow',
         body: JSON.stringify({
           acao: 'salvarPedido',
           dados: { item, loja, contato }
@@ -601,6 +603,7 @@
 
       fetch(API_URL, {
         method: 'POST',
+        redirect: 'follow',
         body: JSON.stringify({
           acao: 'consultarIA',
           pergunta: pergunta
@@ -660,75 +663,76 @@
       }).join('');
     }
   </script>
+
   <style>
-  .aviso-precos {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(25, 28, 36, 0.92);
-    color: #e4e6eb;
-    padding: 10px 16px;
-    border-radius: 50px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    z-index: 9999;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(8px);
-    max-width: 90%;
-    width: max-content;
-    transition: opacity 0.4s ease, transform 0.4s ease;
-  }
-
-  .aviso-precos.oculto {
-    opacity: 0;
-    transform: translate(-50%, 20px);
-    pointer-events: none;
-  }
-
-  .aviso-precos button {
-    background: transparent;
-    border: none;
-    color: #9ca3af;
-    font-size: 16px;
-    cursor: pointer;
-    padding: 0 2px;
-    line-height: 1;
-  }
-
-  .aviso-precos button:hover {
-    color: #ffffff;
-  }
-</style>
-
-<div id="avisoPrecos" class="aviso-precos">
-  <span>ℹ️ Os preços e estoques podem mudar a qualquer momento nas lojas parceiras.</span>
-  <button id="fecharAviso" aria-label="Fechar aviso">&times;</button>
-</div>
-
-<script>
-  (function() {
-    const aviso = document.getElementById('avisoPrecos');
-    const btnFechar = document.getElementById('fecharAviso');
-    let jaEscondeu = false;
-
-    function esconderAviso() {
-      if (jaEscondeu) return;
-      jaEscondeu = true;
-      aviso.classList.add('oculto');
+    .aviso-precos {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(25, 28, 36, 0.92);
+      color: #e4e6eb;
+      padding: 10px 16px;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      max-width: 90%;
+      width: max-content;
+      transition: opacity 0.4s ease, transform 0.4s ease;
     }
 
-    btnFechar.addEventListener('click', esconderAviso);
+    .aviso-precos.oculto {
+      opacity: 0;
+      transform: translate(-50%, 20px);
+      pointer-events: none;
+    }
 
-    window.addEventListener('scroll', function() {
-      if (window.scrollY > 80) {
-        esconderAviso();
+    .aviso-precos button {
+      background: transparent;
+      border: none;
+      color: #9ca3af;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .aviso-precos button:hover {
+      color: #ffffff;
+    }
+  </style>
+
+  <div id="avisoPrecos" class="aviso-precos">
+    <span>ℹ️ Os preços e estoques podem mudar a qualquer momento nas lojas parceiras.</span>
+    <button id="fecharAviso" aria-label="Fechar aviso">&times;</button>
+  </div>
+
+  <script>
+    (function() {
+      const aviso = document.getElementById('avisoPrecos');
+      const btnFechar = document.getElementById('fecharAviso');
+      let jaEscondeu = false;
+
+      function esconderAviso() {
+        if (jaEscondeu) return;
+        jaEscondeu = true;
+        aviso.classList.add('oculto');
       }
-    }, { passive: true });
-  })();
-</script>
+
+      btnFechar.addEventListener('click', esconderAviso);
+
+      window.addEventListener('scroll', function() {
+        if (window.scrollY > 80) {
+          esconderAviso();
+        }
+      }, { passive: true });
+    })();
+  </script>
 </body>
 </html>
