@@ -415,10 +415,10 @@
       <div class="filter-row" id="categoryBar"></div>
       <div class="filter-row" id="storeBar"></div>
       <div class="filter-row" id="filtro-preco">
-        <button type="button" class="price-btn active" data-max="">Todos os preços</button>
-        <button type="button" class="price-btn" data-max="50">Até R$ 50</button>
-        <button type="button" class="price-btn" data-max="100">Até R$ 100</button>
-        <button type="button" class="price-btn" data-max="200">Até R$ 200</button>
+        <button type="button" class="price-btn active" data-max="" onclick="selecionarPreco(this)">Todos os preços</button>
+        <button type="button" class="price-btn" data-max="50" onclick="selecionarPreco(this)">Até R$ 50</button>
+        <button type="button" class="price-btn" data-max="100" onclick="selecionarPreco(this)">Até R$ 100</button>
+        <button type="button" class="price-btn" data-max="200" onclick="selecionarPreco(this)">Até R$ 200</button>
       </div>
     </div>
 
@@ -498,6 +498,7 @@
     let todosProdutos = [];
     let categoriaAtual = 'Todos';
     let lojaAtual = 'Todas';
+    let precoMaxAtual = null;
     let favoritos = carregarFavoritos();
 
     function carregarFavoritos() {
@@ -569,8 +570,8 @@
       if (link.includes('meli.la') || link.includes('mercadolivre') || link.includes('mercadolibre')) {
         return { id: 'ml', nome: 'Mercado Livre', tag: 'ML', btnClass: 'btn-ml', pillClass: 'store-ml', activeClass: 'active-ml', textoBtn: 'Ver no Mercado Livre' };
       }
-     if (link.includes('shopee') || link.includes('shp.ee') || link.includes('collshp.com')) {
-  return { id: 'shopee', nome: 'Shopee', tag: 'Shopee', btnClass: 'btn-shopee', pillClass: 'store-shopee', activeClass: 'active-shopee', textoBtn: 'Ver na Shopee' };
+      if (link.includes('shopee') || link.includes('shp.ee') || link.includes('collshp.com')) {
+        return { id: 'shopee', nome: 'Shopee', tag: 'Shopee', btnClass: 'btn-shopee', pillClass: 'store-shopee', activeClass: 'active-shopee', textoBtn: 'Ver na Shopee' };
       }
       if (link.includes('amazon.com') || link.includes('amzn.to')) {
         return { id: 'amazon', nome: 'Amazon', tag: 'Amazon', btnClass: 'btn-amazon', pillClass: 'store-amazon', activeClass: 'active-amazon', textoBtn: 'Ver na Amazon' };
@@ -599,9 +600,9 @@
         loja: detectarPlataforma(p.link),
         descontoPct: calcularDescontoPct(p)
       }));
-      
+
       document.getElementById('loading').style.display = 'none';
-      
+
       if (!todosProdutos || todosProdutos.length === 0) {
         document.getElementById('loading').style.display = 'block';
         document.getElementById('loading').innerText = 'Nenhum produto cadastrado na planilha ainda.';
@@ -610,7 +611,7 @@
 
       montarCategorias(todosProdutos);
       montarLojas(todosProdutos);
-      renderizarCards(todosProdutos);
+      filtrar();
     }
 
     function montarCategorias(produtos) {
@@ -618,9 +619,9 @@
       const temDescontos = produtos.some(p => p.descontoPct > 0);
       const temProcurados = produtos.some(p => p.destaque);
       const categoriasUnicas = [...new Set(produtos.map(p => p.categoria))];
-      
+
       let botoes = `<button class="cat-btn active" data-cat="Todos" onclick="selecionarCategoria(this)">Todos</button>`;
-      
+
       if (temDescontos) {
         botoes += `<button class="cat-btn offer-tab" data-cat="MaioresDescontos" onclick="selecionarCategoria(this)">⚡ Maiores descontos</button>`;
       }
@@ -673,9 +674,23 @@
       filtrar();
     }
 
+    function selecionarPreco(btn) {
+      const raw = btn.getAttribute('data-max');
+      precoMaxAtual = raw ? Number(raw) : null;
+      document.querySelectorAll('#filtro-preco .price-btn').forEach(b => {
+        b.classList.remove('active', 'ativo');
+      });
+      btn.classList.add('active');
+      filtrar();
+    }
+
     function filtrar() {
       const termo = document.getElementById('searchInput').value.toLowerCase();
       let filtrados = todosProdutos.filter(p => {
+        if ((p.preco || '').toUpperCase().includes('PAUSADO') || (p.preco || '').toUpperCase().includes('ESGOTADO')) {
+          return false;
+        }
+
         let bateCat = true;
         if (categoriaAtual === 'MaioresDescontos') {
           bateCat = p.descontoPct > 0;
@@ -688,10 +703,19 @@
         }
 
         const bateLoja = lojaAtual === 'Todas' || p.loja.id === lojaAtual;
-        const bateTexto = p.nome.toLowerCase().includes(termo) 
+        const bateTexto = p.nome.toLowerCase().includes(termo)
           || p.categoria.toLowerCase().includes(termo)
           || p.loja.nome.toLowerCase().includes(termo);
-        return bateCat && bateLoja && bateTexto;
+
+        let batePreco = true;
+        if (precoMaxAtual !== null) {
+          const valor = typeof p.precoValor === 'number' && !isNaN(p.precoValor)
+            ? p.precoValor
+            : parseValor(p.preco);
+          batePreco = !isNaN(valor) && valor > 0 && valor <= precoMaxAtual;
+        }
+
+        return bateCat && bateLoja && bateTexto && batePreco;
       });
 
       if (categoriaAtual === 'MaioresDescontos') {
