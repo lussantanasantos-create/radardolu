@@ -8,7 +8,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 </script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Radar de Achados | Curadoria Verificada</title>
   <meta name="description" content="Os melhores preços e utilidades selecionados no Mercado Livre, TikTok Shop, Shopee e Amazon.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3">
@@ -102,6 +102,7 @@
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 8px;
+      min-height: 44px;
       scrollbar-width: thin;
       scrollbar-color: #363b47 transparent;
     }
@@ -146,6 +147,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
       gap: 14px;
+      min-height: 75vh;
     }
     @media (min-width: 640px) { .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; } }
 
@@ -397,7 +399,7 @@
     <button class="header-suggest-btn" onclick="togglePedido()">💡 Não achou o que queria? Indique um item</button>
   </header>
 
-  <div class="container">
+  <main class="container">
     <div class="controls">
       <input type="text" id="searchInput" class="search-box" placeholder="Buscar produto na vitrine..." oninput="filtrar()">
       <div class="filter-row" id="categoryBar"></div>
@@ -406,7 +408,7 @@
 
     <div id="loading" class="status">Carregando ofertas...</div>
     <div id="grid" class="grid"></div>
-  </div>
+  </main>
 
   <footer class="social-footer">
     <div class="social-box">
@@ -833,17 +835,18 @@
         return;
       }
 
-      grid.innerHTML = lista.map(p => {
+      grid.innerHTML = lista.map((p, index) => {
         const estaPausado = (p.preco || '').toUpperCase().includes('PAUSADO') || (p.preco || '').toUpperCase().includes('ESGOTADO');
         const textoBadge = estaPausado ? 'Indisponível' : calcularBadge(p);
         const fotoUrl = p.imagem ? p.imagem : 'https://via.placeholder.com/300?text=Sem+Foto';
         const ehFav = favoritos.includes(p.link);
+        const loadingAttr = index < 4 ? 'eager' : 'lazy';
         return `
           <div class="card ${estaPausado ? 'pausado' : ''}">
             ${textoBadge ? `<span class="badge ${estaPausado ? 'badge-pausado' : ''}">${textoBadge}</span>` : ''}
             ${p.loja.tag ? `<span class="store-pill ${p.loja.pillClass}">${p.loja.tag}</span>` : ''}
             <div class="img-wrap">
-              <img src="${fotoUrl}" alt="${p.nome}" loading="lazy">
+              <img src="${fotoUrl}" alt="${p.nome}" loading="${loadingAttr}">
             </div>
             <div class="info">
               <span class="cat-tag">${p.categoria}</span>
