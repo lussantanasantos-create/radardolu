@@ -11,7 +11,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Radar de Achados | Curadoria Verificada</title>
   <meta name="description" content="Os melhores preços e utilidades selecionados no Mercado Livre, TikTok Shop, Shopee e Amazon.">
-<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com">
   <style>
     :root {
       --bg: #0f1115;
@@ -494,12 +496,33 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbxQPSee9Gu1hbxyeXeYb-ni3rVDZpOY3upOSWR07kxsPLEM1quKiqj0KRk7bgocdwY4Lw/exec';
     const FAVORITOS_KEY = 'radar_achados_favoritos_v1';
+    const CACHE_KEY = 'radar_achados_cache_v1';
+    const CACHE_TTL_MS = 1000 * 60 * 30; // 30 minutos
 
     let todosProdutos = [];
     let categoriaAtual = 'Todos';
     let lojaAtual = 'Todas';
     let precoMaxAtual = null;
     let favoritos = carregarFavoritos();
+
+    function lerCacheProdutos() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.items) || !parsed.ts) return null;
+        if (Date.now() - parsed.ts > CACHE_TTL_MS) return null;
+        return parsed.items;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function gravarCacheProdutos(items) {
+      try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items }));
+      } catch (e) {}
+    }
 
     function carregarFavoritos() {
       try {
@@ -546,6 +569,14 @@
     }
 
     window.onload = async function() {
+      const cached = lerCacheProdutos();
+      let jaRenderizou = false;
+
+      if (cached && cached.length > 0) {
+        iniciarVitrine(cached);
+        jaRenderizou = true;
+      }
+
       try {
         const response = await fetch(API_URL, {
           method: 'GET',
@@ -555,10 +586,13 @@
           throw new Error('Erro HTTP ' + response.status);
         }
         const produtos = await response.json();
+        gravarCacheProdutos(produtos);
         iniciarVitrine(produtos);
       } catch (err) {
         console.error(err);
-        document.getElementById('loading').innerText = 'Erro ao carregar produtos. Verifique a API da planilha.';
+        if (!jaRenderizou) {
+          document.getElementById('loading').innerText = 'Erro ao carregar produtos. Verifique a API da planilha.';
+        }
       }
     };
 
@@ -620,21 +654,22 @@
       const temProcurados = produtos.some(p => p.destaque);
       const categoriasUnicas = [...new Set(produtos.map(p => p.categoria))];
 
-      let botoes = `<button class="cat-btn active" data-cat="Todos" onclick="selecionarCategoria(this)">Todos</button>`;
+      let botoes = `<button class="cat-btn ${categoriaAtual === 'Todos' ? 'active' : ''}" data-cat="Todos" onclick="selecionarCategoria(this)">Todos</button>`;
 
       if (temDescontos) {
-        botoes += `<button class="cat-btn offer-tab" data-cat="MaioresDescontos" onclick="selecionarCategoria(this)">⚡ Maiores descontos</button>`;
+        botoes += `<button class="cat-btn offer-tab ${categoriaAtual === 'MaioresDescontos' ? 'active' : ''}" data-cat="MaioresDescontos" onclick="selecionarCategoria(this)">⚡ Maiores descontos</button>`;
       }
 
       if (temProcurados) {
-        botoes += `<button class="cat-btn" data-cat="MaisProcurados" onclick="selecionarCategoria(this)">🏆 Mais procurados</button>`;
+        botoes += `<button class="cat-btn ${categoriaAtual === 'MaisProcurados' ? 'active' : ''}" data-cat="MaisProcurados" onclick="selecionarCategoria(this)">🏆 Mais procurados</button>`;
       }
 
-      botoes += `<button class="cat-btn fav-tab" data-cat="Favoritos" onclick="selecionarCategoria(this)">❤️ Favoritos (<span id="favCount">${favoritos.length}</span>)</button>`;
+      botoes += `<button class="cat-btn fav-tab ${categoriaAtual === 'Favoritos' ? 'active' : ''}" data-cat="Favoritos" onclick="selecionarCategoria(this)">❤️ Favoritos (<span id="favCount">${favoritos.length}</span>)</button>`;
 
       botoes += categoriasUnicas.map(cat => {
         const safeCat = cat.replace(/"/g, '&quot;');
-        return `<button class="cat-btn" data-cat="${safeCat}" onclick="selecionarCategoria(this)">${cat}</button>`;
+        const ativa = categoriaAtual === cat ? 'active' : '';
+        return `<button class="cat-btn ${ativa}" data-cat="${safeCat}" onclick="selecionarCategoria(this)">${cat}</button>`;
       }).join('');
 
       bar.innerHTML = botoes;
@@ -649,9 +684,10 @@
         }
       });
 
-      let botoes = `<button class="store-btn active" data-active="active" onclick="selecionarLoja('Todas', this)">Todas as lojas</button>`;
+      let botoes = `<button class="store-btn ${lojaAtual === 'Todas' ? 'active' : ''}" data-active="active" onclick="selecionarLoja('Todas', this)">Todas as lojas</button>`;
       mapaLojas.forEach(loja => {
-        botoes += `<button class="store-btn" data-active="${loja.activeClass}" onclick="selecionarLoja('${loja.id}', this)">${loja.nome}</button>`;
+        const ativa = lojaAtual === loja.id ? loja.activeClass : '';
+        botoes += `<button class="store-btn ${ativa}" data-active="${loja.activeClass}" onclick="selecionarLoja('${loja.id}', this)">${loja.nome}</button>`;
       });
 
       bar.innerHTML = botoes;
@@ -880,13 +916,14 @@
         const textoBadge = estaPausado ? 'Indisponível' : calcularBadge(p);
         const fotoUrl = p.imagem ? p.imagem : 'https://via.placeholder.com/300?text=Sem+Foto';
         const ehFav = favoritos.includes(p.link);
-        const loadingAttr = index < 4 ? 'eager' : 'lazy';
+        const loadingAttr = index === 0 ? 'eager' : 'lazy';
+        const fetchPriorityAttr = index === 0 ? ' fetchpriority="high"' : '';
         return `
           <div class="card ${estaPausado ? 'pausado' : ''}">
             ${textoBadge ? `<span class="badge ${estaPausado ? 'badge-pausado' : ''}">${textoBadge}</span>` : ''}
             ${p.loja.tag ? `<span class="store-pill ${p.loja.pillClass}">${p.loja.tag}</span>` : ''}
             <div class="img-wrap">
-              <img src="${fotoUrl}" alt="${p.nome}" loading="${loadingAttr}">
+              <img src="${fotoUrl}" alt="${p.nome}" loading="${loadingAttr}"${fetchPriorityAttr} decoding="async">
             </div>
             <div class="info">
               <span class="cat-tag">${p.categoria}</span>
