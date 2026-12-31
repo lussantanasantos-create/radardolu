@@ -143,6 +143,16 @@
     .store-btn.active-shopee { background: rgba(238, 77, 45, 0.15); color: #ff8a73; border-color: #ee4d2d; }
     .store-btn.active-amazon { background: rgba(255, 153, 0, 0.15); color: #ff9900; border-color: #ff9900; }
 
+    .price-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .price-btn:hover { border-color: #4b5563; color: var(--text); }
+    .price-btn.active, .price-btn.ativo {
+      background: rgba(255, 230, 0, 0.15); color: var(--accent); border-color: var(--accent);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
@@ -185,7 +195,7 @@
       font-size: 0.9rem; font-weight: 500; margin: 4px 0 8px; line-height: 1.3;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    
+
     .price-box { margin-top: auto; margin-bottom: 10px; }
     .old-price { font-size: 0.78rem; color: var(--muted); text-decoration: line-through; display: block; margin-bottom: 2px; }
     .price { font-size: 1.15rem; font-weight: 700; color: #34d399; }
@@ -388,11 +398,11 @@
         height: auto !important;
       }
     }
-  </style>
+</style>
 </head>
 <body>
 
-  <header>
+ <header>
     <span class="brand-pill">Curadoria Verificada</span>
     <h1>Radar de Achados</h1>
     <p>Os melhores preços e utilidades selecionados no Mercado Livre, TikTok Shop, Shopee e Amazon</p>
@@ -404,6 +414,12 @@
       <input type="text" id="searchInput" class="search-box" placeholder="Buscar produto na vitrine..." oninput="filtrar()">
       <div class="filter-row" id="categoryBar"></div>
       <div class="filter-row" id="storeBar"></div>
+      <div class="filter-row" id="filtro-preco">
+        <button type="button" class="price-btn active" data-max="">Todos os preços</button>
+        <button type="button" class="price-btn" data-max="50">Até R$ 50</button>
+        <button type="button" class="price-btn" data-max="100">Até R$ 100</button>
+        <button type="button" class="price-btn" data-max="200">Até R$ 200</button>
+      </div>
     </div>
 
     <div id="loading" class="status">Carregando ofertas...</div>
